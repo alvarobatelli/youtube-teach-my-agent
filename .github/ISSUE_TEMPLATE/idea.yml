@@ -1,0 +1,20 @@
+name: Idea
+description: Suggest something new or a change.
+labels: ["idea"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do
+      description: Describe the situation, not the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help
+      description: How you imagine it working. Optional.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you do today instead

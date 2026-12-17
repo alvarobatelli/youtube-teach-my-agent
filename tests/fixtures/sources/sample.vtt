@@ -1,0 +1,24 @@
+WEBVTT
+Kind: captions
+Language: en
+
+00:00:00.000 --> 00:00:02.000 align:start position:0%
+first line of speech
+
+00:00:02.000 --> 00:00:02.010 align:start position:0%
+first line of speech
+
+00:00:02.010 --> 00:00:04.000 align:start position:0%
+first line of speech
+<00:00:02.500><c> second</c><00:00:03.000><c> line</c>
+
+00:00:04.000 --> 00:00:04.010 align:start position:0%
+first line of speech
+second line
+
+00:00:04.010 --> 00:00:06.000 align:start position:0%
+second line
+third line &gt;&gt; ok
+
+00:00:35.000 --> 00:00:37.000
+A fresh block after thirty seconds

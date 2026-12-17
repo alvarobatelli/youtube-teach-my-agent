@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
+  <link rel="self" href="http://www.youtube.com/feeds/videos.xml?channel_id=UCaaaaaaaaaaaaaaaaaaaaaa"/>
+  <id>yt:channel:aaaaaaaaaaaaaaaaaaaaaa</id>
+  <title>Example Channel</title>
+  <entry>
+    <id>yt:video:aaaaaaaaaaa</id>
+    <yt:videoId>aaaaaaaaaaa</yt:videoId>
+    <yt:channelId>UCaaaaaaaaaaaaaaaaaaaaaa</yt:channelId>
+    <title>Newest video</title>
+    <published>2026-12-10T15:00:00+00:00</published>
+    <updated>2026-12-11T10:00:00+00:00</updated>
+  </entry>
+  <entry>
+    <id>yt:video:bbbbbbbbbbb</id>
+    <yt:videoId>bbbbbbbbbbb</yt:videoId>
+    <title>Older video</title>
+    <published>2026-11-02T09:30:00+00:00</published>
+  </entry>
+  <entry>
+    <id>yt:video:broken</id>
+    <yt:videoId>short</yt:videoId>
+    <title>Broken id is skipped</title>
+    <published>2026-11-01T09:30:00+00:00</published>
+  </entry>
+</feed>

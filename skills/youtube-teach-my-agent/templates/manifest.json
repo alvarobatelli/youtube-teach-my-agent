@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "name": "{{skill-name}}",
+  "version": "1.0.0",
+  "language": "{{language}}",
+  "scope": {
+    "include": ["{{what the skill covers}}"],
+    "exclude": ["{{what it does not cover}}"]
+  },
+  "sources": [
+    {"type": "video", "id": "{{VIDEO_ID}}"},
+    {"type": "channel", "url": "{{https://www.youtube.com/@channel}}", "channel_id": "{{UC...}}", "filters": {"match": [], "since": null, "min_minutes": null, "max_minutes": null}},
+    {"type": "playlist", "url": "{{playlist url}}", "playlist_id": "{{PL...}}", "filters": {}},
+    {"type": "theme", "query": "{{search words}}", "lang": "{{pt}}", "filters": {}}
+  ],
+  "videos": {
+    "{{VIDEO_ID}}": {"status": "used", "source": 0, "added": "{{YYYY-MM-DD}}"}
+  },
+  "made_with": "youtube-teach-my-agent 0.1.0"
+}

@@ -1,0 +1,10 @@
+{"wireMagic": "pb3", "events": [
+  {"tStartMs": 0, "dDurationMs": 1000},
+  {"tStartMs": 219, "dDurationMs": 4201, "segs": [{"utf8": "Hello and welcome"}]},
+  {"tStartMs": 4420, "dDurationMs": 100, "segs": [{"utf8": "\n"}]},
+  {"tStartMs": 5000, "dDurationMs": 3000, "segs": [{"utf8": "to this "}, {"utf8": "short lesson &amp; demo"}]},
+  {"tStartMs": 8000, "dDurationMs": 3000, "segs": [{"utf8": "to this short lesson &amp; demo"}, {"utf8": " today"}]},
+  {"tStartMs": 31000, "dDurationMs": 3000, "segs": [{"utf8": "Second block starts here"}]},
+  {"tStartMs": 40000, "dDurationMs": 3000, "segs": [{"utf8": "and keeps going"}]},
+  {"tStartMs": 3725000, "dDurationMs": 2000, "segs": [{"utf8": "Much later, past one hour"}]}
+]}

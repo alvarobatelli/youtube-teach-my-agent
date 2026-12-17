@@ -1,0 +1,5 @@
+# Only test configuration lives here. The tool itself is a script that runs
+# with `uv run skills/youtube-teach-my-agent/scripts/ytma.py <command>`.
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["skills/youtube-teach-my-agent/scripts"]

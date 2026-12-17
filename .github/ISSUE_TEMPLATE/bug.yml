@@ -1,0 +1,43 @@
+name: Bug report
+description: Something does not work as described.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you asked the agent to do, what you expected, and what you got.
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command and output
+      description: The `ytma` command that failed and its output. Remove anything private.
+      render: shell
+  - type: textarea
+    id: setup
+    attributes:
+      label: Output of setup-check
+      description: Run `uv run <skill folder>/scripts/ytma.py setup-check` and paste the result.
+      render: json
+  - type: input
+    id: agent
+    attributes:
+      label: Agent and version
+      placeholder: Claude Code 2.x
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows
+        - macOS
+        - Linux
+    validations:
+      required: true
+  - type: input
+    id: video
+    attributes:
+      label: Video id, if one video is the problem
+      description: The 11 character id from the video link. No need to paste the transcript.

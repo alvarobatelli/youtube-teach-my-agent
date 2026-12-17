@@ -1,0 +1,12 @@
+{
+  "name": "youtube-teach-my-agent",
+  "description": "Teach your agent from YouTube videos, with a source for every rule.",
+  "owner": { "name": "alvarobatelli" },
+  "plugins": [
+    {
+      "name": "youtube-teach-my-agent",
+      "source": "./",
+      "description": "Teaches your agent a subject from YouTube videos and keeps that knowledge updated. Every rule comes with its video and minute."
+    }
+  ]
+}

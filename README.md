@@ -4,6 +4,8 @@
 
 [Português (Brasil)](README.pt-BR.md)
 
+[![listed on skills.pub](https://skills.pub/api/claim/badge?repo=alvarobatelli%2Fyoutube-teach-my-agent)](https://skills.pub/repo/alvarobatelli/youtube-teach-my-agent)
+
 **Teach your AI agent a subject from YouTube videos, with a source for every rule, and keep it up to date.**
 
 You give your agent videos, a channel, a playlist or just a theme. It reads the captions and writes a skill: short rules, each one tied to the video and the minute it came from. When new videos appear, it tells you and updates the skill after you approve.

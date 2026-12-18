@@ -4,6 +4,8 @@
 
 [English](README.md)
 
+[![listed on skills.pub](https://skills.pub/api/claim/badge?repo=alvarobatelli%2Fyoutube-teach-my-agent)](https://skills.pub/repo/alvarobatelli/youtube-teach-my-agent)
+
 **Ensine um assunto ao seu agente de IA com vídeos do YouTube, com fonte para cada regra, e mantenha tudo atualizado.**
 
 Você dá ao agente vídeos, um canal, uma playlist ou só um tema. Ele lê as legendas e escreve uma skill: regras curtas, cada uma ligada ao vídeo e ao minuto de onde veio. Quando saem vídeos novos, ele avisa e atualiza a skill depois da sua aprovação.

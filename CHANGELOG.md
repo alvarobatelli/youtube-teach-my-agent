@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.2 (unreleased)
+
+Local transcription now works through uv.
+
+- Fix: every hint told you to `python -m pip install "onnx-asr[cpu,hub]"`, but that installs into another Python, and `uv run scripts/ytma.py` runs in its own isolated environment, so `setup-check` kept saying onnx-asr was missing. The hints now say to run ytma with `uv run --with "onnx-asr[cpu,hub]>=0.13" scripts/ytma.py ...` (or, without uv, to pip install it in the same Python that runs ytma).
+- `setup-check` prints `local_run`, the exact command prefix for local transcription (it uses the stable runner when there is one), and `local_mode`, the `local` value of config.json.
+- Fix: the Parakeet model is pinned to revision `96a516af41686ac16739edcdf3f3292d8cab5789`. The upstream int8 files were re-exported on 2026-12-16 and return garbage text for non-English audio. The pin needs onnx-asr 0.13 or newer (`revision=`), so the spec is now `onnx-asr[cpu,hub]>=0.13`. Whisper stays unpinned.
+- onnx-asr stays out of the script header on purpose: most users never need it, so they never download onnxruntime.
+- Docs: the Whisper path (languages Parakeet does not cover) is marked experimental. Parakeet is the tested path.
+
 ## 0.1.1 (unreleased)
 
 Waves for large lists.

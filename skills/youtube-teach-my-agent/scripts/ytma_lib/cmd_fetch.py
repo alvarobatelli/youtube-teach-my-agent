@@ -10,8 +10,8 @@ HINTS = {
     "blocked": "YouTube is limiting requests. Wait and retry, raise --pause, pass --cookies-from-browser <browser> "
                '(a browser where you are signed in to YouTube), or update yt-dlp: python -m pip install -U "yt-dlp>=2026.12.12"',
     "unavailable": "The video is private, removed, members-only, region-locked or age-restricted",
-    "no_captions": "No usable captions in the video language. Rerun with --local auto (needs ffmpeg and onnx-asr), "
-                   "or get a transcript yourself and import it: add-transcript <id> --file <path>",
+    "no_captions": "No usable captions in the video language. Rerun with --local auto (needs ffmpeg and onnx-asr: run ytma with the "
+                   "local_run prefix that setup-check prints), or get a transcript yourself and import it: add-transcript <id> --file <path>",
     "error": "Retry later (this is not a sign that the video is gone). If it keeps failing, update yt-dlp",
 }
 PO_TOKEN_HINT = ("YouTube withheld the captions of this video (a PO token is missing). Retry with "

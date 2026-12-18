@@ -81,12 +81,14 @@ def run_checks():
         _check("ffmpeg", shutil.which("ffmpeg"), False, shutil.which("ffmpeg"),
                "Optional, only for --local transcription of videos without captions: install ffmpeg and put it on PATH"),
         _check("onnx-asr", transcribe.has_onnx_asr(), False, None,
-               'Optional, only for --local transcription: python -m pip install "onnx-asr[cpu,hub]"'),
+               f"Optional, only for --local transcription. {transcribe.ONNX_HINT}"),
     ]
     runner, runner_error = install_runner() if checks[2]["ok"] else (None, "the data folder is not writable")
     out = {"ok": all(c["ok"] for c in checks if c["required"]),
            "checks": checks,
            "local_transcription": all(c["ok"] for c in checks if c["name"] in ("ffmpeg", "onnx-asr")),
+           "local_mode": config.load_config()["local"],
+           "local_run": transcribe.local_run_prefix(runner or SCRIPTS_DIR / "ytma.py"),
            "runner": runner}
     if runner_error:
         out["runner_error"] = runner_error

@@ -45,7 +45,7 @@ Reinicie o agente depois de instalar.
 
 - Python 3.11 ou mais novo.
 - Recomendado: [uv](https://docs.astral.sh/uv/). Ele instala a única dependência (`yt-dlp`) sozinho quando a ferramenta roda. Sem o uv, rode `python -m pip install -U "yt-dlp>=2026.12.12"` e use `python` onde este README diz `uv run`.
-- Opcional, só para vídeos sem legenda: `ffmpeg` no PATH e `onnx-asr`. Veja "Vídeos sem legenda" abaixo.
+- Opcional, só para vídeos sem legenda: `ffmpeg` no PATH e `onnx-asr` (rode com `uv run --with "onnx-asr[cpu,hub]>=0.13"`). Veja "Vídeos sem legenda" abaixo.
 
 Peça ao agente para rodar o `setup-check`. Ele lista o que falta e como corrigir.
 
@@ -132,7 +132,9 @@ Por padrão, um vídeo sem legenda é reportado como `no_captions`, com as saíd
 A transcrição local é opcional (`--local`). Roda no seu computador com o [onnx-asr](https://github.com/istupakov/onnx-asr) e precisa do `ffmpeg`.
 
 - **Parakeet V3**, da NVIDIA, para 25 idiomas europeus: búlgaro, croata, tcheco, dinamarquês, holandês, inglês, estoniano, finlandês, francês, alemão, grego, húngaro, italiano, letão, lituano, maltês, polonês, português, romeno, eslovaco, esloveno, espanhol, sueco, russo e ucraniano. O modelo tem cerca de 670 MB e é baixado uma vez. Licença CC-BY-4.0, crédito à NVIDIA.
-- **Whisper** (large-v3-turbo, pelo onnx-asr) para qualquer outro idioma.
+- **Whisper** (large-v3-turbo, pelo onnx-asr) para qualquer outro idioma. Este caminho é experimental. O Parakeet é o testado.
+
+O onnx-asr não vem instalado com a ferramenta, então rode o ytma pelo uv com `--with`: `uv run --with "onnx-asr[cpu,hub]>=0.13" scripts/ytma.py fetch <id> --local auto`. O `setup-check` mostra o comando exato como `local_run` e, em `local_mode`, o valor `local` da sua configuração. Sem o uv, rode `python -m pip install "onnx-asr[cpu,hub]>=0.13"` no mesmo Python que roda o ytma.
 
 O áudio não sai do seu computador.
 
@@ -161,7 +163,7 @@ Rode como `uv run <pasta da skill>/scripts/ytma.py <comando>`. A saída é JSON 
 
 | Comando | O que faz |
 |---|---|
-| `setup-check` | Confere Python, yt-dlp (a versão mínima), a pasta de dados e, como opcionais, ffmpeg e onnx-asr. Cada falta vem com a correção. Também atualiza a cópia estável da ferramenta na sua pasta de dados e mostra o caminho dela como `runner`, para os agendamentos. |
+| `setup-check` | Confere Python, yt-dlp (a versão mínima), a pasta de dados e, como opcionais, ffmpeg e onnx-asr. Cada falta vem com a correção. Também atualiza a cópia estável da ferramenta na sua pasta de dados e mostra o caminho dela como `runner`, para os agendamentos, o prefixo de comando da transcrição local como `local_run` e a sua opção `local` como `local_mode`. |
 | `list <url> [--match W] [--since D] [--min-minutes N] [--max-minutes N] [--limit N] [--include-shorts]` | Lista os vídeos de um canal ou playlist, com totais (quantidade, horas, tokens estimados). O `--limit` vale 100 por padrão (0 é sem limite), e a saída traz `"truncated": true` quando pode haver mais. As datas são aproximadas (`"date_approx": true`). |
 | `search "<tema>" [--limit 20] [--lang xx]` | Busca no YouTube. Mesmo formato do `list`, com o canal. O `--lang` só aparece na saída, como lembrete do idioma do seu público: ele não filtra os resultados. |
 | `fetch <id ou url>... [--lang xx] [--cookies-from-browser NAV] [--local off\|auto\|parakeet\|whisper] [--pause S] [--refresh]` | Guarda as legendas na biblioteca. Situação por vídeo: `ok`, `no_captions`, `blocked`, `unavailable` (privado, removido, só para membros, região ou idade) ou `error` (problema temporário ou local: tente de novo mais tarde). |

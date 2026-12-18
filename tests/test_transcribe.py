@@ -58,7 +58,9 @@ def test_recognize_uses_vad_and_int8_for_parakeet(monkeypatch):
     monkeypatch.setitem(sys.modules, "onnx_asr", fake_onnx_asr(calls))
     segments = transcribe.recognize("a.wav", "parakeet", transcribe.PARAKEET_MODEL)
     assert segments == [(1.0, "fake speech"), (40.0, "more speech")]
-    assert ("load_model", "nemo-parakeet-tdt-0.6b-v3", {"quantization": "int8"}) in calls
+    kwargs = {"quantization": "int8", "revision": transcribe.PARAKEET_REVISION}
+    assert ("load_model", "nemo-parakeet-tdt-0.6b-v3", kwargs) in calls
+    assert transcribe.PARAKEET_REVISION == "96a516af41686ac16739edcdf3f3292d8cab5789"
     assert ("load_vad", "silero") in calls and ("with_vad", True) in calls and ("recognize", "a.wav") in calls
 
 
@@ -122,5 +124,6 @@ def test_transcribe_video_explains_missing_tools(monkeypatch):
     monkeypatch.setattr(transcribe.shutil, "which", lambda name: "/bin/ffmpeg")
     monkeypatch.delitem(sys.modules, "onnx_asr", raising=False)
     monkeypatch.setattr(transcribe.importlib.util, "find_spec", lambda name: None)
-    with pytest.raises(transcribe.TranscribeError, match="onnx-asr"):
+    with pytest.raises(transcribe.TranscribeError, match="onnx-asr") as caught:
         transcribe.transcribe_video("aaaaaaaaaaa", "en")
+    assert transcribe.ONNX_HINT in str(caught.value) and "uv run --with" in str(caught.value)

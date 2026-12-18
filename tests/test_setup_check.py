@@ -21,6 +21,30 @@ def test_setup_check_installs_the_runner(home):
     assert not list((home / "bin").rglob("__pycache__")) and not list((home / "bin").rglob("*.pyc"))
 
 
+def test_setup_check_prints_the_local_run_prefix_and_mode(home):
+    result = setup_check.run_checks()
+    runner = result["runner"]
+    assert result["local_run"] == f'uv run --with "onnx-asr[cpu,hub]>=0.13" "{runner}"'
+    assert result["local_mode"] == "off"
+    home.joinpath("config.json").write_text('{"local": "parakeet"}', encoding="utf-8")
+    assert setup_check.run_checks()["local_mode"] == "parakeet"
+
+
+def test_local_run_falls_back_to_this_script_when_there_is_no_runner(home, monkeypatch):
+    monkeypatch.setattr(setup_check, "install_runner", lambda: (None, "denied"))
+    result = setup_check.run_checks()
+    script = setup_check.SCRIPTS_DIR / "ytma.py"
+    assert result["runner"] is None and result["local_run"] == f'uv run --with "onnx-asr[cpu,hub]>=0.13" "{script}"'
+
+
+def test_the_onnx_hint_points_to_uv_in_every_place(home, monkeypatch):
+    monkeypatch.delitem(sys.modules, "onnx_asr", raising=False)
+    monkeypatch.setattr(setup_check.transcribe.importlib.util, "find_spec", lambda name: None)
+    hint = next(c["hint"] for c in setup_check.run_checks()["checks"] if c["name"] == "onnx-asr")
+    assert setup_check.transcribe.ONNX_HINT in hint
+    assert 'uv run --with "onnx-asr[cpu,hub]>=0.13"' in hint and "same Python" in hint
+
+
 def test_the_runner_runs_on_its_own(home):
     runner = setup_check.run_checks()["runner"]
     done = subprocess.run([sys.executable, runner, "--version"], capture_output=True, text=True, encoding="utf-8")
@@ -52,6 +76,7 @@ def test_a_failed_copy_is_reported_and_keeps_the_old_runner(home, monkeypatch):
         raise PermissionError("denied")
 
     monkeypatch.setattr(setup_check.shutil, "copytree", fail)
+    monkeypatch.setattr(setup_check, "_ytdlp_version", lambda: "2027.1.1")  # do not depend on yt-dlp being installed here
     result = setup_check.run_checks()
     assert result["runner"] is None and "denied" in result["runner_error"] and result["ok"] is True
     assert (home / "bin" / "ytma.py").is_file()

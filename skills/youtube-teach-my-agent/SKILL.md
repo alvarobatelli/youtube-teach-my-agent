@@ -18,7 +18,7 @@ You turn YouTube videos into a skill that the user's agent can follow. You do th
 
 ## Workflow: create a skill
 
-**0. Setup.** Run `ytma setup-check`. Fix anything missing using the hint it gives. ffmpeg and onnx-asr are optional (only for local transcription). It also copies the tool to a stable place and prints its path as `runner` (`<data folder>/bin/ytma.py`); use that path in any schedule.
+**0. Setup.** Run `ytma setup-check`. Fix anything missing using the hint it gives. ffmpeg and onnx-asr are optional (only for local transcription). It prints `local_mode` (the `local` value of the config) and `local_run`, the command prefix that makes onnx-asr available. It also copies the tool to a stable place and prints its path as `runner` (`<data folder>/bin/ytma.py`); use that path in any schedule.
 
 **1. Define.** Ask in one short message only what is still unknown:
 - skill name (lowercase, hyphens),
@@ -37,7 +37,7 @@ You turn YouTube videos into a skill that the user's agent can follow. You do th
 **3. Fetch.** `ytma fetch <ids or urls...>` for the videos of the current wave (steps 3 to 8 are wave 1; see "Large lists"). Check the `status` of each video.
 - `ok`: continue.
 - `blocked`: retry with `--cookies-from-browser <browser>` and a longer `--pause`, or update yt-dlp.
-- `no_captions`: offer local transcription (`--local auto`, needs ffmpeg and onnx-asr), or ask the user to paste a transcript and import it with `ytma add-transcript <id> --file <file>`, or skip the video.
+- `no_captions`: offer local transcription (`--local auto`, needs ffmpeg and onnx-asr; Parakeet languages are the tested path, Whisper is experimental). When `local_mode` is not `off`, or when the user agrees to local transcription, run `fetch` with the `local_run` prefix instead of the plain `ytma`. Or ask the user to paste a transcript and import it with `ytma add-transcript <id> --file <file>`, or skip the video.
 - `unavailable`: private, removed, members-only, region or age blocked. Tell the user and drop only these.
 - `error`: a temporary or local problem (network, DNS, timeout, cookies, yt-dlp). The video is not gone. Retry it later (`ytma fetch` again), and if it keeps failing, update yt-dlp.
 Report both kinds to the user.

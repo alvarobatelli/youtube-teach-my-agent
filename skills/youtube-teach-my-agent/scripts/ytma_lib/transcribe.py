@@ -1,8 +1,8 @@
 """Optional local transcription for videos without captions.
 
-Needs ffmpeg on PATH and onnx-asr (>= 0.12), imported only when used:
-    python -m pip install "onnx-asr[cpu,hub]"
-Parakeet V3 covers 25 European languages; other languages use Whisper.
+Needs ffmpeg on PATH and onnx-asr (>= 0.13), imported only when used. onnx-asr is not in the
+PEP 723 header on purpose (most users never need it), so run ytma with uv and --with (see ONNX_HINT).
+Parakeet V3 covers 25 European languages and is the tested path; other languages use Whisper (experimental).
 """
 import importlib.util
 import shutil
@@ -14,11 +14,21 @@ from pathlib import Path
 from . import captions, youtube
 
 PARAKEET_MODEL = "nemo-parakeet-tdt-0.6b-v3"
+# Pinned: the upstream int8 files re-exported on 2026-12-16 return wrong text for non-English audio.
+PARAKEET_REVISION = "96a516af41686ac16739edcdf3f3292d8cab5789"
 WHISPER_MODEL = "onnx-community/whisper-large-v3-turbo"
 PARAKEET_LANGS = frozenset(
     "bg hr cs da nl en et fi fr de el hu it lv lt mt pl pt ro sk sl es sv ru uk".split()
 )
 MODES = ("auto", "parakeet", "whisper")
+ONNX_SPEC = "onnx-asr[cpu,hub]>=0.13"
+ONNX_HINT = (f'Run ytma with uv: uv run --with "{ONNX_SPEC}" scripts/ytma.py <command> ... '
+             f'Without uv, run python -m pip install "{ONNX_SPEC}" in the same Python that runs ytma')
+
+
+def local_run_prefix(script_path):
+    """The exact command prefix that runs ytma with local transcription available."""
+    return f'uv run --with "{ONNX_SPEC}" "{script_path}"'
 
 
 class TranscribeError(Exception):
@@ -58,10 +68,10 @@ def recognize(wav_path, engine, model_id):
     try:
         import onnx_asr
     except ImportError as exc:
-        raise TranscribeError('onnx-asr is not installed: python -m pip install "onnx-asr[cpu,hub]"') from exc
+        raise TranscribeError(f"onnx-asr is not installed in this Python. {ONNX_HINT}") from exc
     except Exception as exc:  # a broken onnxruntime install fails while importing
         raise TranscribeFailed(f"onnx-asr could not start ({type(exc).__name__}: {str(exc)[:200]})") from exc
-    kwargs = {"quantization": "int8"} if engine == "parakeet" else {}
+    kwargs = {"quantization": "int8", "revision": PARAKEET_REVISION} if engine == "parakeet" else {}
     try:
         asr = onnx_asr.load_model(model_id, **kwargs)
         vad = onnx_asr.load_vad("silero")
@@ -114,7 +124,7 @@ def transcribe_video(video_id, lang, mode="auto", cookies=None):
     if not shutil.which("ffmpeg"):
         raise TranscribeError("ffmpeg not found on PATH; install it (https://ffmpeg.org) or import a transcript with add-transcript")
     if not has_onnx_asr():
-        raise TranscribeError('onnx-asr is not installed: python -m pip install "onnx-asr[cpu,hub]"')
+        raise TranscribeError(f"onnx-asr is not installed in this Python. {ONNX_HINT}")
     with tempfile.TemporaryDirectory(prefix="ytma-") as folder:
         audio = download_audio(video_id, folder, cookies)
         wav = Path(folder) / "audio16k.wav"

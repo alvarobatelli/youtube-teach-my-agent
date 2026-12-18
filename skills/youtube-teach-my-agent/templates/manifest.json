@@ -16,5 +16,5 @@
   "videos": {
     "{{VIDEO_ID}}": {"status": "used", "source": 0, "added": "{{YYYY-MM-DD}}"}
   },
-  "made_with": "youtube-teach-my-agent 0.1.1"
+  "made_with": "youtube-teach-my-agent 0.1.2"
 }

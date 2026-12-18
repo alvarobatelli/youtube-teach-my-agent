@@ -45,7 +45,7 @@ Restart your agent after installing.
 
 - Python 3.11 or newer.
 - [uv](https://docs.astral.sh/uv/) is recommended. It installs the one dependency (`yt-dlp`) by itself when the tool runs. Without uv, run `python -m pip install -U "yt-dlp>=2026.12.12"` and use `python` where this README says `uv run`.
-- Optional, only for videos that have no captions: `ffmpeg` on your PATH, plus `onnx-asr`. See "Videos without captions" below.
+- Optional, only for videos that have no captions: `ffmpeg` on your PATH, plus `onnx-asr` (run through `uv run --with "onnx-asr[cpu,hub]>=0.13"`). See "Videos without captions" below.
 
 Ask your agent to run `setup-check`. It lists what is missing and how to fix it.
 
@@ -132,7 +132,9 @@ By default a video with no captions is reported as `no_captions`, with the ways 
 Local transcription is optional (`--local`). It runs on your computer with [onnx-asr](https://github.com/istupakov/onnx-asr), and it needs `ffmpeg`.
 
 - **Parakeet V3** by NVIDIA, for 25 European languages: Bulgarian, Croatian, Czech, Danish, Dutch, English, Estonian, Finnish, French, German, Greek, Hungarian, Italian, Latvian, Lithuanian, Maltese, Polish, Portuguese, Romanian, Slovak, Slovenian, Spanish, Swedish, Russian and Ukrainian. The model is about 670 MB, downloaded once. License: CC-BY-4.0, credit to NVIDIA.
-- **Whisper** (large-v3-turbo, through onnx-asr) for any other language.
+- **Whisper** (large-v3-turbo, through onnx-asr) for any other language. This path is experimental. Parakeet is the tested one.
+
+onnx-asr is not installed with the tool, so run ytma through uv with `--with`: `uv run --with "onnx-asr[cpu,hub]>=0.13" scripts/ytma.py fetch <id> --local auto`. `setup-check` prints the exact command as `local_run`, and `local_mode`, the `local` value of your config. Without uv, run `python -m pip install "onnx-asr[cpu,hub]>=0.13"` in the same Python that runs ytma.
 
 The audio never leaves your computer.
 
@@ -161,7 +163,7 @@ Run as `uv run <skill folder>/scripts/ytma.py <command>`. Output is JSON on stdo
 
 | Command | What it does |
 |---|---|
-| `setup-check` | Checks Python, yt-dlp (the minimum version), the data folder, and the optional ffmpeg and onnx-asr. Each missing piece comes with a fix. It also refreshes the stable copy of the tool in your data folder and prints its path as `runner`, for schedules. |
+| `setup-check` | Checks Python, yt-dlp (the minimum version), the data folder, and the optional ffmpeg and onnx-asr. Each missing piece comes with a fix. It also refreshes the stable copy of the tool in your data folder and prints its path as `runner`, for schedules, the command prefix for local transcription as `local_run`, and your `local` setting as `local_mode`. |
 | `list <url> [--match W] [--since D] [--min-minutes N] [--max-minutes N] [--limit N] [--include-shorts]` | Lists videos of a channel or playlist, with totals (count, hours, estimated tokens). `--limit` defaults to 100 (0 means no limit), and the output says `"truncated": true` when more may exist. Dates are approximate (`"date_approx": true`). |
 | `search "<theme>" [--limit 20] [--lang xx]` | Searches YouTube. Same format as `list`, with the channel. `--lang` is only echoed in the output, as a note of your audience's language: it does not filter the results. |
 | `fetch <id or url>... [--lang xx] [--cookies-from-browser NAV] [--local off\|auto\|parakeet\|whisper] [--pause S] [--refresh]` | Saves captions to the library. Status per video: `ok`, `no_captions`, `blocked`, `unavailable` (private, removed, members-only, region or age) or `error` (a temporary or local problem: retry later). |

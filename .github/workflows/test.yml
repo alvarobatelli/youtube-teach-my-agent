@@ -18,12 +18,28 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
         python: ["3.11", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: ${{ matrix.python }}
+          cache-dependency-glob: "skills/youtube-teach-my-agent/scripts/ytma.py"
       # No test touches the network.
+      - run: uv run --with pytest --with "yt-dlp>=2026.12.12" pytest -q
+
+  # macOS hosted runners are often out of capacity, so macOS runs on demand
+  # (Actions tab, "Run workflow") instead of on every push.
+  test-macos:
+    if: github.event_name == 'workflow_dispatch'
+    name: macos-latest / Python 3.13
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+          cache-dependency-glob: "skills/youtube-teach-my-agent/scripts/ytma.py"
       - run: uv run --with pytest --with "yt-dlp>=2026.12.12" pytest -q

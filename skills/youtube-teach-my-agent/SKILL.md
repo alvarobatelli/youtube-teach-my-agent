@@ -28,12 +28,13 @@ You turn YouTube videos into a skill that the user's agent can follow. You do th
 - optional: the user's own rules for `house-rules.md`.
 
 **2. Candidates.** Details in `references/sources.md`.
-- A list of videos from the user is final. Do not search, filter or ask for approval. Only check that each link works, warn about videos that look off topic, and keep them.
+- A list of videos from the user is final. Do not search, filter or ask which videos to keep. Only check that each link works, warn about videos that look off topic, and keep them. The cost check below still applies.
 - A channel or playlist: `ytma list <url> [filters]` (up to 100 videos; `truncated: true` means more exist, so raise `--limit` or filter). A theme: `ytma search "<theme>"` (`--lang` is only a note of the audience's language and does not filter). Choose by theme, date, creator variety, depth and captions. Dates from `list` and `search` are approximate (`date_approx: true`).
 - Every candidate you decline is recorded later in the manifest as `"status": "rejected"` in `videos`, so `ytma new` does not offer it again.
 - Show the approval list (number, title, channel, date, length, reason, plus totals of videos, hours and estimated tokens). Download nothing until the user approves.
+- Estimate, always, on the final list (the user's own list too, and the approved list of a channel, playlist or theme): `ytma estimate <ids or urls...>`, or `--from-file <path>` with one id or link per line. It reads metadata only. Show the user the count, hours, `est_tokens` and the number of `waves`. One wave: go on. More than one: ask whether to run all waves or stop after the first, and say that each wave is installed over the previous one. Details in `references/sources.md`.
 
-**3. Fetch.** `ytma fetch <ids or urls...>`. Check the `status` of each video.
+**3. Fetch.** `ytma fetch <ids or urls...>` for the videos of the current wave (steps 3 to 8 are wave 1; see "Large lists"). Check the `status` of each video.
 - `ok`: continue.
 - `blocked`: retry with `--cookies-from-browser <browser>` and a longer `--pause`, or update yt-dlp.
 - `no_captions`: offer local transcription (`--local auto`, needs ffmpeg and onnx-asr), or ask the user to paste a transcript and import it with `ytma add-transcript <id> --file <file>`, or skip the video.
@@ -42,9 +43,9 @@ You turn YouTube videos into a skill that the user's agent can follow. You do th
 Report both kinds to the user.
 Say plainly what happened and what the options are. Never hide a failed video.
 
-**4. One note per video.** Read `references/notes.md`. Write `<data folder>/library/<id>/note.md` for every fetched video, from `templates/note.md`. When subagents are available, run them in parallel, one video (or a few short ones) each, with the prompt in `references/notes.md`. Otherwise do them in sequence. Read the whole transcript of each video (`transcript.txt`, or `ytma show <id> --at <m:ss>` for a part). A note holds only what the video says, with citation tags.
+**4. One note per video.** Read `references/notes.md`. Write `<data folder>/library/<id>/note.md` for every fetched video, from `templates/note.md`. When subagents are available, run them in parallel, at most 5 at the same time, one video (or a few short ones) each, with the prompt in `references/notes.md`. Otherwise do them in sequence. Read the whole transcript of each video (`transcript.txt`, or `ytma show <id> --at <m:ss>` for a part). A note holds only what the video says, with citation tags.
 
-**5. Build the skill.** Read `references/skill-format.md`. First create `<data folder>/skills/<name>/` and its `topics/` folder (a file-writing tool creates parent folders on its own; with a shell use `mkdir -p`). Create only the files of the generated skill in `<data folder>/skills/<name>/`: `SKILL.md` (from `templates/SKILL.template.md`), `topics/<topic>.md` (one per topic, from `templates/topic.md`), `disagreements.md`, `gaps.md`, `house-rules.md`, `sources.md`, `manifest.json` and `CHANGELOG.md`, each from its template. `templates/note.md` is for the notes in the library and is never copied into the skill. Then merge the notes into topic files:
+**5. Build the skill.** Read `references/skill-format.md`. First create `<data folder>/skills/<name>/` and its `topics/` folder (a file-writing tool creates parent folders on its own; with a shell use `mkdir -p`). Create only the files of the generated skill in `<data folder>/skills/<name>/`: `SKILL.md` (from `templates/SKILL.template.md`), `topics/<topic>.md` (one per topic, from `templates/topic.md`), `disagreements.md`, `gaps.md`, `house-rules.md`, `sources.md`, `manifest.json` and `CHANGELOG.md`, each from its template. `templates/note.md` is for the notes in the library and is never copied into the skill. Then merge the notes of this wave into topic files (never the notes of earlier waves; the topic files are the accumulated state):
 - a new rule enters with its sources,
 - a repeated rule gets more strength (n videos, m creators),
 - a contradiction becomes a divergence with both sources and dates. Do not pick a side,
@@ -69,6 +70,14 @@ Priority taught by the skill: official rules (law, platform policy, contracts) f
 
 When the user asks to update a skill, or a scheduled run reports new videos, follow `references/maintenance.md`. In short: `ytma new <name>` lists new videos without saving anything, the user approves, you fetch and write notes, run `ytma snapshot`, merge, raise the version, write the CHANGELOG, verify, and install. `ytma undo <name>` goes back. To remove a source, set `"removed": true` on that source in the manifest. Never delete or reorder sources.
 
+## Large lists (waves)
+
+`ytma estimate` splits the videos that still have no note into `waves` (20 videos each by default, `--wave-size N`). One wave is one pass of steps 3 to 8.
+- Wave 1: fetch, notes, build the skill, verify, install. The skill is already usable after wave 1.
+- Every next wave is an update (`references/maintenance.md`): snapshot, merge only that wave's notes into the existing topic files, verify, CHANGELOG entry, install. After each wave tell the user the waves done, the waves left and the `est_tokens` spent so far. The user can stop between waves.
+- Never load all notes at once. Open only the notes of the current wave and the topic files.
+- Resume: a video whose note exists in the library is done. Rerun `ytma estimate` on the same list and continue with its `waves`. Details in `references/maintenance.md`.
+
 ## Scheduling
 
 The tool never schedules itself. For automatic checks of new videos, point the user to the README section "Keeping it current". Run `ytma setup-check` once first, so the schedule can call the stable runner (`<data folder>/bin/ytma.py`) and keep working when the skill folder moves. A scheduled run only lists new videos. The merge always needs the user's approval.
@@ -84,7 +93,7 @@ The tool never schedules itself. For automatic checks of new videos, point the u
 
 ## Files in this skill
 
-- `references/sources.md`: choosing videos, the approval list, fetch failures.
+- `references/sources.md`: choosing videos, the approval list, the estimate and waves, fetch failures.
 - `references/notes.md`: the note per video and the subagent prompt.
 - `references/skill-format.md`: structure and merge rules of the generated skill.
 - `references/maintenance.md`: updates, versions, undo, removing a source.

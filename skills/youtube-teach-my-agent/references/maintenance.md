@@ -50,6 +50,20 @@ Add an entry at the top of `CHANGELOG.md` for the new version, with the date and
 3. Tell the user what changed (counts and the three most important changes) and ask before installing over the existing install.
 4. `ytma install <name> --agent claude` needs `--force` to overwrite an installed copy. Use it only when the user agrees.
 
+## Waves of a large list
+
+`ytma estimate` splits a large list into waves (see `references/sources.md`). Wave 1 is the normal workflow of the main file, steps 3 to 8, and ends with an installed skill. Every later wave follows this file from step 3:
+
+1. Fetch only that wave's ids and write their notes (at most 5 subagents at the same time).
+2. `ytma snapshot <name>`, then merge only that wave's notes into the existing topic files. Never load the notes of earlier waves or all notes at once: the topic files are the accumulated state, and a repeated rule gains strength by adding tags to the rule already there.
+3. Add the wave's videos to `manifest.json` (`used`, with their source entry and today's date), update `sources.md`, raise the minor version, and add a CHANGELOG entry that names the wave ("wave 3 of 7") and the videos that changed something.
+4. `ytma verify <name> --sample 10`, then install over the previous version. When the user chose "all waves", that choice covers `--force` for this skill, so do not ask again. If they chose to stop after one wave, ask before each next one.
+5. Report the running position: waves done and left, videos done, and the `est_tokens` spent so far (the `est_tokens` of the first estimate minus the `totals.est_tokens` of a new `ytma estimate` on the same list, whose `done` holds what is finished).
+
+The user can stop between waves. The skill stays valid and installed after every wave.
+
+**Resume.** A video whose `library/<id>/note.md` exists is done: do not fetch it or write its note again. To continue after a stop, a crash or a new session, rerun `ytma estimate` on the same list and take the next list from `waves`. If notes exist for videos that `manifest.json` does not list yet (the run stopped between the notes and the merge), merge those notes first as a wave of their own, then continue.
+
 ## Undo
 
 `ytma undo <name>` restores the previous version from `history/` and keeps the current one as `__undone`. Snapshot folders are named `<date and time to the microsecond>__<version>`, so they sort by time; `ytma history <name>` lists them oldest first. `ytma history <name>` lists the versions. After an undo, check that `manifest.json` is consistent with the restored files (the videos list) and tell the user what was restored. Install again if the user wants the older version live.

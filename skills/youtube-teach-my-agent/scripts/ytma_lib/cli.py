@@ -18,7 +18,7 @@ import sys
 
 from . import __version__
 
-MODULES = ["ytma_lib.setup_check", "ytma_lib.cmd_sources", "ytma_lib.cmd_skill"]
+MODULES = ["ytma_lib.setup_check", "ytma_lib.cmd_sources", "ytma_lib.cmd_estimate", "ytma_lib.cmd_skill"]
 
 
 class CliError(Exception):

@@ -29,7 +29,7 @@ Write what is the video's claim as a claim ("The creator says that ...") when it
 
 ## Subagent prompt
 
-When subagents are available, start one per video (or per two or three short videos), in parallel. Give each one this prompt, filled in. Give each one only what it needs: the transcript path, the scope, the note template and these rules. Do not give it your other notes.
+When subagents are available, start one per video (or per two or three short videos), in parallel, **at most 5 running at the same time**: start the next one only when one has finished (a wave of 20 videos runs as four rounds of 5). Give each one this prompt, filled in. Give each one only what it needs: the transcript path, the scope, the note template and these rules. Do not give it your other notes.
 
 ```
 You write one note for one YouTube video, for a knowledge skill about: {{SUBJECT}}.

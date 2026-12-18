@@ -75,6 +75,10 @@ In modes 2 and 3 you see a table before anything is downloaded: number, title, c
 4. **Notes.** The agent writes one note per video: the rules, what the video covers, what it ignored (ads, selling a course) and what is only shown on screen.
 5. **Skill.** The agent merges the notes into a skill with short topic files, a sources file with credits, and a manifest. `ytma verify` checks it. You see any warning before it is installed. Then the agent tests it on questions from your theme and on a question the sources do not cover, where the right answer is "the sources do not cover this".
 
+## Large lists
+
+Before it downloads anything, the agent runs `ytma estimate` on your final list, even when the list is your own, and tells you the number of videos, hours, an estimate of tokens and the number of waves. A wave is 20 videos. After wave 1 you already have an installed skill; each next wave is added like an update, with a snapshot first, and you can stop between waves. A video that already has a note is never done twice, so you can resume later.
+
 ## Keeping it current
 
 `ytma new <skill>` (or `ytma new --all`) lists videos you have not used yet, from the channels, playlists and themes behind each skill. It uses no AI, costs nothing and does not write any file. Your own list of videos never grows by itself.
@@ -161,6 +165,7 @@ Run as `uv run <skill folder>/scripts/ytma.py <command>`. Output is JSON on stdo
 | `list <url> [--match W] [--since D] [--min-minutes N] [--max-minutes N] [--limit N] [--include-shorts]` | Lists videos of a channel or playlist, with totals (count, hours, estimated tokens). `--limit` defaults to 100 (0 means no limit), and the output says `"truncated": true` when more may exist. Dates are approximate (`"date_approx": true`). |
 | `search "<theme>" [--limit 20] [--lang xx]` | Searches YouTube. Same format as `list`, with the channel. `--lang` is only echoed in the output, as a note of your audience's language: it does not filter the results. |
 | `fetch <id or url>... [--lang xx] [--cookies-from-browser NAV] [--local off\|auto\|parakeet\|whisper] [--pause S] [--refresh]` | Saves captions to the library. Status per video: `ok`, `no_captions`, `blocked`, `unavailable` (private, removed, members-only, region or age) or `error` (a temporary or local problem: retry later). |
+| `estimate <id or url>... [--from-file F] [--wave-size N] [--cookies-from-browser NAV] [--pause S]` | Reads only the metadata of each video (no captions, no download; videos already in your library need no request) and returns the totals (count, hours, estimated tokens), `waves` (the ids still without a note, in lists of 20 by default) and `done` (ids that already have a note). Status per video: `ok`, `unavailable`, `error` or `blocked`. |
 | `add-transcript <id> --file F` | Imports a transcript you already have (vtt, srt, json3 or text). |
 | `show <id> [--at m:ss] [--window 60]` | Shows part of a transcript. |
 | `new <skill> \| --all` | Lists new candidate videos from each source. Writes nothing. |

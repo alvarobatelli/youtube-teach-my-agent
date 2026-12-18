@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.1 (unreleased)
+
+Waves for large lists.
+
+- New command `ytma estimate`: reads only the metadata of each video (no captions, no download) and returns the totals (count, hours, estimated tokens), the `waves` (ids still without a note, 20 per wave by default, `--wave-size`) and `done` (ids that already have a note). It accepts `--from-file`, `--pause` and `--cookies-from-browser`, and stops after 3 blocks in a row like `fetch`.
+- The skill now always runs `estimate` before fetching, including for a list of videos the user gave, and asks whether to run all waves or stop after the first.
+- Wave 1 produces an installed skill; each next wave is added like an update (snapshot, merge only that wave's notes, verify, CHANGELOG entry). Notes are never loaded all at once.
+- At most 5 note subagents run at the same time.
+- A video whose note exists in the library counts as done, so an interrupted run resumes with a new `estimate`.
+
 ## 0.1.0 (unreleased)
 
 First version.

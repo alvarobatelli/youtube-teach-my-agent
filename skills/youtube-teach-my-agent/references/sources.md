@@ -6,15 +6,15 @@ Read this in step 2 and step 3 of the workflow.
 
 | Mode | What the user gives | Search? | Approval list? |
 |---|---|---|---|
-| List of videos | One or more video links or ids | No | No |
+| List of videos | One or more video links or ids | No | No (cost check only) |
 | Channel or playlist | A channel or playlist link | Listing only | Yes |
 | Theme | Only a subject | Yes | Yes |
 
 ### A list of videos from the user is final
 
 - Do not search for more videos. Do not filter. Do not drop videos you think are weak.
-- Do not show an approval list. The user already chose.
-- Run `ytma fetch` and read each result. Only check that each link works and warn about problems: unavailable, blocked, no captions.
+- Do not show an approval list. The user already chose. Do run `ytma estimate` and show the cost (section "Estimate and waves") before fetching.
+- After the estimate, run `ytma fetch` wave by wave and read each result. Only check that each link works and warn about problems: unavailable, blocked, no captions.
 - If a video looks off topic (from its title and the first lines of its transcript), say so in one line and keep it anyway.
 - In the manifest, `sources` holds only `{"type": "video", "id": ...}` entries, one per video, and each video points to its entry with `source`. Do not add a channel, playlist or theme entry for a list of videos (`templates/manifest.json` shows a mixed example with all four types).
 - The list never grows by itself. Later updates never add videos to it. The user adds more by sending more links.
@@ -50,9 +50,21 @@ Show a table with one row per video:
 
 Under the table show the totals from the tool (`totals`: count, hours, est_tokens). `est_tokens` already includes the notes (see "Cost note"): quote it as is, never add the note cost again. Ask which rows to remove or add. Nothing is downloaded until the user approves. If the user removes rows, drop them. If the user asks for more, search again.
 
-Keep the list short enough to read: about 10 to 30 videos for a first skill. If the totals look large for the user's plan, say so and offer a smaller first batch.
+Keep the list short enough to read: about 10 to 30 videos for a first skill. If the totals look large for the user's plan, say so. Waves already give a smaller first batch (see "Estimate and waves").
 
 Record the approved videos in the manifest later (step 5): status `used`. Every candidate that was shown and declined is recorded as `"status": "rejected"` in `videos`, so `ytma new` does not offer it again.
+
+## Estimate and waves
+
+Before step 3, always run `ytma estimate <ids or urls...>` on the final list: the user's own list, or the approved list of a channel, playlist or theme. For a long list write one id or link per line in a file and pass `--from-file <path>`. It asks YouTube only for metadata (no captions, no download), with the same `--pause` (default 2 seconds), `--cookies-from-browser` and stop-after-3-blocks rule as `fetch`. A video already in the library costs no request.
+
+Output: `videos` (per video: `id`, `title`, `channel`, `duration_s`, `status`, `in_library`, `has_note`), `summary`, `totals`, `waves` and `done`.
+- `status`: `ok`, `unavailable` (drop it), `error` (retry later) or `blocked` (same options as in "Fetching and failures"). A failed video is left out of `totals` and `waves`. The command exits 1 only for `blocked` or `error`, so retry those before you plan.
+- `done`: ids that already have a note in the library. They cost nothing and are not in `waves`.
+- `totals`: `count`, `hours` and `est_tokens` of the videos still to do (the ones in `waves`). `est_tokens` already includes the notes.
+- `waves`: the ids still without a note, in the order you gave them, in lists of `--wave-size` (default 20).
+
+Tell the user the count, hours, `est_tokens` and the number of waves. With one wave, go on. With more, ask: all waves (each one installed over the last), or stop after the first. The user can stop between waves. For a channel, playlist or theme, put the approved videos in priority order before you run the command, so wave 1 holds the best ones.
 
 ## Fetching and failures
 
@@ -76,4 +88,4 @@ Local transcription covers 25 European languages with a Parakeet model, and othe
 
 ## Cost note for the user
 
-The tool's formula, stated once: `est_tokens` = 3.3 tokens per second of video (about 200 per minute, for reading the transcript) + 1,500 (for writing the note). It is already in every `est_tokens` of the output, per video and in `totals`, so do not add the notes again. Give the user the estimate before step 3 when the list is large.
+The tool's formula, stated once: `est_tokens` = 3.3 tokens per second of video (about 200 per minute, for reading the transcript) + 1,500 (for writing the note). It is already in every `est_tokens` of the output, per video and in `totals`, so do not add the notes again. `ytma estimate` gives it before step 3, always, and also splits the work into waves.

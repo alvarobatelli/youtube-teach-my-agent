@@ -75,6 +75,10 @@ Nos modos 2 e 3 você vê uma tabela antes de qualquer download: número, títul
 4. **Notas.** O agente escreve uma nota por vídeo: as regras, o que o vídeo cobre, o que foi ignorado (propaganda, venda de curso) e o que só aparece na tela.
 5. **Skill.** O agente junta as notas numa skill com arquivos curtos por tema, um arquivo de fontes com os créditos e um manifesto. O `ytma verify` confere. Você vê qualquer aviso antes da instalação. Depois o agente testa com perguntas do seu tema e com uma pergunta que as fontes não cobrem, em que a resposta certa é "as fontes não cobrem isso".
 
+## Listas grandes
+
+Antes de baixar qualquer coisa, o agente roda `ytma estimate` na sua lista final, mesmo quando a lista é sua, e diz quantos vídeos são, quantas horas, uma estimativa de tokens e quantas ondas. Uma onda tem 20 vídeos. Depois da onda 1 você já tem uma skill instalada; cada onda seguinte entra como uma atualização, com um snapshot antes, e você pode parar entre as ondas. Um vídeo que já tem nota nunca é refeito, então dá para retomar depois.
+
 ## Manter atualizado
 
 `ytma new <skill>` (ou `ytma new --all`) lista os vídeos que você ainda não usou, vindos dos canais, playlists e temas por trás de cada skill. Não usa IA, não custa nada e não grava nenhum arquivo. A sua lista própria de vídeos nunca cresce sozinha.
@@ -161,6 +165,7 @@ Rode como `uv run <pasta da skill>/scripts/ytma.py <comando>`. A saída é JSON 
 | `list <url> [--match W] [--since D] [--min-minutes N] [--max-minutes N] [--limit N] [--include-shorts]` | Lista os vídeos de um canal ou playlist, com totais (quantidade, horas, tokens estimados). O `--limit` vale 100 por padrão (0 é sem limite), e a saída traz `"truncated": true` quando pode haver mais. As datas são aproximadas (`"date_approx": true`). |
 | `search "<tema>" [--limit 20] [--lang xx]` | Busca no YouTube. Mesmo formato do `list`, com o canal. O `--lang` só aparece na saída, como lembrete do idioma do seu público: ele não filtra os resultados. |
 | `fetch <id ou url>... [--lang xx] [--cookies-from-browser NAV] [--local off\|auto\|parakeet\|whisper] [--pause S] [--refresh]` | Guarda as legendas na biblioteca. Situação por vídeo: `ok`, `no_captions`, `blocked`, `unavailable` (privado, removido, só para membros, região ou idade) ou `error` (problema temporário ou local: tente de novo mais tarde). |
+| `estimate <id ou url>... [--from-file F] [--wave-size N] [--cookies-from-browser NAV] [--pause S]` | Lê só os metadados de cada vídeo (sem legendas e sem baixar; vídeo que já está na biblioteca não faz requisição) e devolve os totais (quantidade, horas, tokens estimados), `waves` (os ids ainda sem nota, em listas de 20 por padrão) e `done` (ids que já têm nota). Situação por vídeo: `ok`, `unavailable`, `error` ou `blocked`. |
 | `add-transcript <id> --file F` | Importa uma transcrição que você já tem (vtt, srt, json3 ou texto). |
 | `show <id> [--at m:ss] [--window 60]` | Mostra um trecho da transcrição. |
 | `new <skill> \| --all` | Lista os vídeos candidatos novos de cada fonte. Não grava nada. |

@@ -1,7 +1,7 @@
 {
   "name": "youtube-teach-my-agent",
   "description": "Teaches your agent a subject from YouTube videos and keeps that knowledge updated. Every rule comes with its video and minute.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": { "name": "alvarobatelli" },
   "license": "MIT",
   "keywords": ["youtube", "skills", "agents", "learning", "knowledge"]

@@ -1,5 +1,7 @@
 # youtube-teach-my-agent
 
+![youtube-teach-my-agent: seu agente aprende com o YouTube e continua aprendendo](assets/cover.jpg)
+
 [English](README.md)
 
 **Ensine um assunto ao seu agente de IA com vídeos do YouTube, com fonte para cada regra, e mantenha tudo atualizado.**

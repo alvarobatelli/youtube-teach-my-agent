@@ -1,5 +1,7 @@
 # youtube-teach-my-agent
 
+![youtube-teach-my-agent: your agent learns from YouTube, and keeps learning](assets/cover.jpg)
+
 [Português (Brasil)](README.pt-BR.md)
 
 **Teach your AI agent a subject from YouTube videos, with a source for every rule, and keep it up to date.**
